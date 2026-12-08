@@ -5,6 +5,7 @@ import { helpFor } from './help';
 import { createOutput } from './output';
 import { createRedactor } from './redact';
 import { collectSecrets } from './runtime';
+import { setupCommand, doctorCommand } from './commands/setup';
 import { authCommand } from './commands/auth';
 import { postsCommand } from './commands/posts';
 import { categoriesCommand } from './commands/categories';
@@ -16,7 +17,8 @@ import type { Output } from './output';
 export async function main(argv: string[], deps: CliDeps): Promise<number> {
   const { globals, rest } = extractGlobals(argv);
   const json = globals.json || deps.env.PAWPRESS_OUTPUT === 'json';
-  const redact = createRedactor(collectSecrets(deps.env, deps.homedir, globals));
+  const secrets = collectSecrets(deps.env, deps.homedir, globals);
+  let redact = createRedactor(secrets);
   const out = createOutput({
     json,
     stdout: (text) => deps.stdout(redact(text)),
@@ -36,7 +38,21 @@ export async function main(argv: string[], deps: CliDeps): Promise<number> {
       deps.stderr(redact(helpFor([])));
       return EXIT.USAGE;
     }
-    const ctx: Context = { deps, out, globals };
+    const ctx: Context = {
+      deps: {
+        ...deps,
+        stdin: async () => {
+          const value = await deps.stdin();
+          if (rest[0] === 'auth' && rest[1] === 'login') {
+            secrets.push(value.trim());
+            redact = createRedactor(secrets);
+          }
+          return value;
+        },
+      },
+      out,
+      globals,
+    };
     await dispatch(ctx, rest);
     return EXIT.OK;
   } catch (error) {
@@ -47,6 +63,10 @@ export async function main(argv: string[], deps: CliDeps): Promise<number> {
 async function dispatch(ctx: Context, rest: string[]): Promise<void> {
   const [group, ...tail] = rest;
   switch (group) {
+    case 'setup':
+      return setupCommand(ctx, tail);
+    case 'doctor':
+      return doctorCommand(ctx, tail);
     case 'auth':
       return authCommand(ctx, tail);
     case 'posts':

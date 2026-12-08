@@ -8,7 +8,7 @@ import {
 import { usageError } from '../errors';
 import { ApiClient } from '../http';
 import { parseOptions } from '../args';
-import { makeClient, resolveRuntime } from '../runtime';
+import { makeClient, resolveRuntime, resolveSettings } from '../runtime';
 import type { Context } from '../runtime';
 import type { MeResponse } from '../types';
 
@@ -32,9 +32,9 @@ async function authLogin(ctx: Context, args: string[]): Promise<void> {
   const { deps, out } = ctx;
   parseOptions(args, {}, false);
 
-  const url = ctx.globals.url ?? deps.env.PAWPRESS_URL;
+  const { url } = await resolveSettings(ctx);
   if (!url || !url.trim()) {
-    throw usageError('auth login requires --url <site>');
+    throw usageError('no site URL configured; run pawpress setup --url <site> first');
   }
   const token = (await deps.stdin()).trim();
   if (!token) {

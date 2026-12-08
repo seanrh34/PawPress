@@ -42,7 +42,7 @@ export async function resolveRuntime(
   let url = settings.url;
   if (requireUrl) {
     if (!url || !url.trim()) {
-      throw usageError('no site URL configured; pass --url or set PAWPRESS_URL');
+      throw usageError('no site URL configured; run pawpress setup --url <site>, pass --url or set PAWPRESS_URL');
     }
     url = normalizeBaseUrl(url);
   }

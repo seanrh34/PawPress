@@ -39,3 +39,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# CLI build and release artifacts
+/cli/node_modules/
+/cli/dist/
+*.tgz

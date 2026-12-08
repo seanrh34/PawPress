@@ -1,0 +1,43 @@
+name: Release PawPress CLI
+on:
+  push:
+    tags: ['cli-v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing CLI tag to release (for example cli-v0.2.0)'
+        required: true
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref_name }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: cli/package-lock.json
+      - run: npm ci
+        working-directory: cli
+      - run: npm run typecheck && npm test && npm run build
+        working-directory: cli
+      - name: Test built installer
+        run: node --test scripts/install-cli.test.mjs
+      - name: Check version and pack
+        env:
+          CLI_TAG: ${{ inputs.tag || github.ref_name }}
+        working-directory: cli
+        run: |
+          node --input-type=module -e 'import p from "./package.json" with { type: "json" }; if (process.env.CLI_TAG !== `cli-v${p.version}`) throw new Error("Tag must match CLI package version");'
+          test "$(node dist/index.js --version)" = "${CLI_TAG#cli-v}"
+          npm pack --ignore-scripts
+          sha256sum pawpress-cli-*.tgz > SHA256SUMS
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CLI_TAG: ${{ inputs.tag || github.ref_name }}
+        run: gh release create "$CLI_TAG" cli/pawpress-cli-*.tgz cli/SHA256SUMS --verify-tag --title "PawPress CLI $CLI_TAG" --generate-notes
