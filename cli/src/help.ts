@@ -18,6 +18,8 @@ const ROOT = `pawpress ${VERSION} - manage a PawPress site over the HTTP API
 Usage: pawpress <command> [options]
 
 Commands:
+  setup       Save the site URL before connecting a token
+  doctor      Check connection, permissions and token expiry
   auth        Login, check status, logout
   posts       List, get, pull, push, create, update, publish, delete posts
   categories  List, create, update, delete categories
@@ -27,12 +29,22 @@ Run "pawpress <command> --help" for details.
 ${GLOBAL_FLAGS}`;
 
 const COMMANDS: Record<string, string> = {
+  setup: `Usage: pawpress setup --url <site> [--json]
+
+Save the site URL without connecting or changing the site. A saved token is
+removed when switching sites. Next, pass a token on stdin to pawpress auth login.
+Environment variables and global flags still override saved configuration.`,
+  doctor: `Usage: pawpress doctor [--json]
+
+Validate configuration and call GET /api/v1/me to check connectivity,
+authentication, effective permissions and expiry. Makes no changes to the site.
+Failures use the standard exit codes; an auth error needs a replacement token.`,
   auth: `Usage: pawpress auth <login|status|logout>
 
-  auth login --url <site>   Read a token from stdin, validate it and save it
+  auth login [--url <site>] Read a token from stdin, validate it and save it
   auth status               Show the authenticated user, scopes and expiry
   auth logout               Remove the saved token`,
-  'auth login': `Usage: pawpress auth login --url <site>
+  'auth login': `Usage: pawpress auth login [--url <site>]
 
 Reads the API token from stdin (never from argv), validates it with GET /api/v1/me
 and saves it to the config file. Example:

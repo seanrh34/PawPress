@@ -324,11 +324,30 @@ The following slugs are reserved and cannot be used for posts or categories:
 The `pawpress` CLI (in [`cli/`](cli/)) lets you and your AI agents manage posts, categories, and
 images from the terminal, using Markdown files with front matter.
 
-1. Set `PAWPRESS_TOKEN_SECRET` on the server.
-2. Create a token at `/admin/tokens`. For agents, `posts:read`, `posts:write`, and `media:upload` let
-   them write drafts that a human publishes.
-3. `cd cli && npm install && npm run build && npm link`
-4. `printf '%s' "$TOKEN" | pawpress auth login --url https://your-site.example`
+**For the easiest agent setup**, send your agent this repo and your site's URL:
+
+> Set up PawPress for https://YOUR-SITE.example using the [PawPress agent skill](public/cli/SKILL.md). Install the CLI and tell me when you are ready for a token.
+
+Then create a token at `/admin/tokens`, send it to the agent through your preferred channel, and
+start requesting posts and edits. The agent can install, configure, and connect on its own when its
+execution environment permits it. For drafts and images, grant `posts:read`, `posts:write`, and
+`media:upload`; add `posts:publish` to publish or edit live/scheduled posts.
+
+See [Connect your agent to PawPress](docs/agent-setup.md) for copy-and-paste messages, Hermes
+requirements, installation, token replacement, and troubleshooting. Deployed sites also serve the
+skill at `https://YOUR-SITE.example/cli/SKILL.md`.
+
+For a local checkout (Node.js 20+, npm):
+
+```sh
+node scripts/install-cli.mjs --source .
+# Use the executable path printed by the installer, or add its bin directory to PATH.
+pawpress setup --url https://YOUR-SITE.example --json
+printf '%s' "$PAWPRESS_TOKEN" | pawpress auth login --json
+pawpress doctor --json
+```
+
+The site owner must configure `PAWPRESS_TOKEN_SECRET` on the server before issuing tokens.
 
 ```sh
 pawpress posts pull my-post -o my-post.md

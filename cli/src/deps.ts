@@ -2,7 +2,7 @@ import { homedir as osHomedir } from 'node:os';
 import type { Env } from './config';
 import type { FetchLike } from './http';
 
-export const VERSION = '0.1.0';
+export const VERSION = '0.2.0';
 
 export interface GlobalFlags {
   url?: string;

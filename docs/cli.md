@@ -8,6 +8,10 @@ code.
 This page is both the setup guide for site owners and the instructions you can hand to an agent.
 The HTTP API underneath is specified in [`docs/cli-api.md`](./cli-api.md).
 
+For the shortest path from chat to posting, start with **[Connect your agent to PawPress](./agent-setup.md)**.
+It includes a complete installable [agent skill](../public/cli/SKILL.md), ready-to-send messages,
+and Hermes configuration. Agents can install before a token is created.
+
 ## 1. Setup (site owner)
 
 1. **Server:** set `PAWPRESS_TOKEN_SECRET` in the site's environment, at least 32 random bytes:
@@ -17,13 +21,15 @@ The HTTP API underneath is specified in [`docs/cli-api.md`](./cli-api.md).
    (7, 30, or 90 days), and copy the token. It's shown **once**.
 3. **Install the CLI** (Node.js 20+):
    ```sh
-   cd cli && npm install && npm run build && npm link
+   node scripts/install-cli.mjs --source .
+   # Add the printed bin directory to PATH, or use the printed Node entry point.
+   pawpress setup --url https://your-site.example --json
    ```
 4. **Log in.** The token is read from stdin, so it never ends up in your shell history or the
    process list:
    ```sh
    printf '%s' "$PAWPRESS_TOKEN" | pawpress auth login --url https://your-site.example
-   pawpress auth status
+   pawpress doctor --json
    ```
    Alternatively, skip the config file and set `PAWPRESS_URL` and `PAWPRESS_TOKEN` in the agent's
    environment.
@@ -211,7 +217,9 @@ A single text block (a run of consecutive non-blank lines, i.e. one paragraph) m
 ## 3. Command reference
 
 ```
-pawpress auth login --url <site>        # token from stdin
+pawpress setup --url <site>             # save site URL without a token
+pawpress doctor                        # connection, scopes, capabilities, expiry
+pawpress auth login [--url <site>]      # token from stdin; uses saved URL
 pawpress auth status | logout
 pawpress posts list [--status draft|scheduled|published|all] [--category <slug>] [--search <q>] [--limit N] [--offset N]
 pawpress posts get <id|slug> [--format markdown|lexical|html] [-o file]

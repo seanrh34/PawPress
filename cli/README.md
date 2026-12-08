@@ -7,14 +7,44 @@ Requires Node.js 20 or newer.
 
 ## Install
 
+**Agents and site owners:** start with the [agent setup guide](../docs/agent-setup.md) or
+[installable PawPress skill](../public/cli/SKILL.md). Give your agent the site URL and that guide;
+it can install and prepare before you send a dashboard-created token.
+
+From a repository checkout:
+
 ```sh
-cd cli
-npm install
-npm run build
-npm link        # makes the `pawpress` binary available on your PATH
+node scripts/install-cli.mjs --source .   # run from repository root
 ```
 
-You can also run it directly without linking: `node dist/index.js --help`.
+The installer supports built GitHub releases, source fallback, `--version`, and `--prefix`.
+It installs without sudo under `~/.local/share/pawpress` and prints the absolute Node entry point.
+On POSIX, add `~/.local/share/pawpress/bin` to PATH to use `pawpress` directly. Persist the install
+and config directories if your agent uses containers.
+
+For CLI development only:
+
+```sh
+cd cli
+npm ci
+npm run build
+node dist/index.js --help
+```
+
+## First connection
+
+```sh
+pawpress setup --url https://blog.example.com --json
+# Later, after receiving a token (stdin, not a --token argument):
+printf '%s' "$PAWPRESS_TOKEN" | pawpress auth login --json
+pawpress doctor --json
+```
+
+Setup saves the URL without making a request. Switching sites removes the old saved token;
+repeating setup for the same site preserves it. Login validates and saves the token. Doctor makes
+one read-only authenticated request and reports effective capabilities and token expiry. Missing
+or invalid configuration/authentication uses the normal exit codes. Replace expired/revoked
+tokens with `auth login`; revoke tokens in the dashboard. Logout only removes the saved credential.
 
 ## Configuration
 
@@ -46,7 +76,9 @@ Tokens and header values are never printed; they are redacted from all output.
 ## Commands
 
 ```
-pawpress auth login --url <site>          # token read from stdin
+pawpress setup --url <site>              # no token or network request needed
+pawpress doctor                          # connection and allowed actions
+pawpress auth login [--url <site>]        # token read from stdin
 pawpress auth status | auth logout
 
 pawpress posts list [--status draft|scheduled|published|all] [--category <slug>] [--search <q>] [--limit N] [--offset N]
