@@ -1,38 +1,74 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { FiUpload, FiXCircle } from 'react-icons/fi';
+import {
+  isValidFeaturedImageUrl,
+  resolveFeaturedImageUrlChange,
+} from '@/lib/featuredImage';
 import Toggle from './Toggle';
 
 interface FeaturedImageUploadProps {
   value: string | null;
-  onChange: (url: string, file?: File, isExternalUrl?: boolean) => void;
+  onChange: (url: string | null, file?: File, isExternalUrl?: boolean) => void;
 }
 
 export default function FeaturedImageUpload({ value, onChange }: FeaturedImageUploadProps) {
   const [useUpload, setUseUpload] = useState(false);
-  const [url, setUrl] = useState(value || "");
+  const [url, setUrl] = useState(value || '');
   const [file, setFile] = useState<File>();
   const [error, setError] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
 
   const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
-  const URL_PATTERN = /^https?:\/\/.+\..+/i;
+
+  const previewObjectUrl = useMemo(() => (file ? URL.createObjectURL(file) : null), [file]);
+
+  useEffect(() => {
+    if (!previewObjectUrl) return;
+    return () => {
+      URL.revokeObjectURL(previewObjectUrl);
+    };
+  }, [previewObjectUrl]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0];
-    if (selectedFile) {
-      if (selectedFile.size > MAX_FILE_SIZE) {
-        setError('File size exceeds 10MB. Please choose a smaller image.');
-        setFile(undefined);
-        if (inputRef.current) {
-          inputRef.current.value = '';
-        }
-      } else {
-        setError('');
-        setFile(selectedFile);
-        onChange('', selectedFile);
+    if (!selectedFile) return;
+
+    if (selectedFile.size > MAX_FILE_SIZE) {
+      setError('File size exceeds 10MB. Please choose a smaller image.');
+      if (inputRef.current) {
+        inputRef.current.value = '';
       }
+    } else {
+      setError('');
+      setUrl('');
+      setFile(selectedFile);
+      onChange(null, selectedFile, false);
+    }
+  };
+
+  const handleUrlChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const nextUrl = e.target.value;
+    setUrl(nextUrl);
+    setFile(undefined);
+    setError('');
+    if (inputRef.current) {
+      inputRef.current.value = '';
+    }
+    const resolved = resolveFeaturedImageUrlChange(nextUrl, value);
+    onChange(resolved.url, undefined, resolved.isExternal);
+  };
+
+  const handleModeChange = (upload: boolean) => {
+    setUseUpload(upload);
+    if (!upload && file) {
+      setFile(undefined);
+      if (inputRef.current) {
+        inputRef.current.value = '';
+      }
+      const resolved = resolveFeaturedImageUrlChange(url, value);
+      onChange(resolved.url, undefined, resolved.isExternal);
     }
   };
 
@@ -43,18 +79,24 @@ export default function FeaturedImageUpload({ value, onChange }: FeaturedImageUp
     if (inputRef.current) {
       inputRef.current.value = '';
     }
+    onChange(null, undefined, false);
   };
+
+  const hasValidUrl = isValidFeaturedImageUrl(url);
+  const showPreview = ((url && hasValidUrl) || previewObjectUrl) && !error;
 
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-3">
-        <label className="form-label mb-0">Featured Image *</label>
+        <label className="form-label mb-0">
+          Featured Image <span className="font-normal text-copy-muted">(optional)</span>
+        </label>
       </div>
       <Toggle
         leftChoice="Image URL"
         rightChoice="Upload File"
         checked={useUpload}
-        onChange={setUseUpload}
+        onChange={handleModeChange}
       />
       {!useUpload ? (
         <div>
@@ -66,18 +108,16 @@ export default function FeaturedImageUpload({ value, onChange }: FeaturedImageUp
             id="featured-image-url"
             className="form-input"
             value={url}
-            onChange={(e) => {
-              const newUrl = e.target.value;
-              setUrl(newUrl);
-              if (newUrl && URL_PATTERN.test(newUrl)) {
-                onChange(newUrl, undefined, true);
-              }
-            }}
-            placeholder="https://example.com/image.jpg"
+            onChange={handleUrlChange}
+            placeholder="https://example.com/image.jpg or /images/cover.jpg"
           />
-          <p className="admin-hint">Enter a direct image URL</p>
-          {url && !URL_PATTERN.test(url) && (
-            <p className="admin-error mt-1">Please enter a valid URL</p>
+          <p className="admin-hint">
+            Optional. Enter an image URL or site-relative path, or leave blank.
+          </p>
+          {url.trim() && !hasValidUrl && (
+            <p className="admin-error mt-1">
+              Please enter a valid http(s) URL or site-relative path starting with /
+            </p>
           )}
         </div>
       ) : (
@@ -88,36 +128,34 @@ export default function FeaturedImageUpload({ value, onChange }: FeaturedImageUp
             onClick={() => inputRef?.current?.click()}
           >
             <FiUpload size={16} aria-hidden="true" />
-            {file ? file.name : "Choose File"}
+            {file ? file.name : 'Choose File'}
           </button>
           <input
             type="file"
             ref={inputRef}
             accept="image/*"
-            style={{ display: "none" }}
+            style={{ display: 'none' }}
             onChange={handleFileChange}
             aria-label="Upload featured image file"
           />
-          <p className="admin-hint">Maximum file size: 10MB</p>
+          <p className="admin-hint">Optional. Maximum file size: 10MB</p>
         </div>
       )}
 
-      {error && (
-        <p className="admin-error">{error}</p>
-      )}
+      {error && <p className="admin-error">{error}</p>}
 
-      {((url && URL_PATTERN.test(url)) || file) && !error && (
+      {showPreview && (
         <div className="relative inline-block">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={file ? URL.createObjectURL(file) : url}
+            src={previewObjectUrl ?? url.trim()}
             alt="Featured image preview"
-            className="max-h-48 max-w-xs rounded-[var(--radius-control)] border border-rail object-cover"
+            className="max-h-48 max-w-full rounded-[var(--radius-control)] border border-rail object-cover"
           />
           <button
             type="button"
             onClick={handleRemove}
-            className="absolute -top-2 -right-2 rounded-full border border-rail bg-surface p-1 shadow-sm"
+            className="absolute -top-2 -right-2 inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-rail bg-platform-raised p-1 shadow-sm"
             aria-label="Remove image"
           >
             <FiXCircle size={18} className="text-cancelled" />

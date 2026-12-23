@@ -15,7 +15,7 @@ export default function Toggle({ leftChoice, rightChoice, checked = false, onCha
                 onChange={(e) => onChange?.(e.target.checked)}
                 className="sr-only peer"
             />
-            <div className="relative h-6 w-10 rounded-full bg-rail-strong transition-colors after:absolute after:start-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow-sm after:transition-transform peer-checked:bg-copy peer-checked:after:translate-x-4 peer-focus-visible:ring-2 peer-focus-visible:ring-signal peer-focus-visible:ring-offset-2 rtl:peer-checked:after:-translate-x-4"></div>
+            <div className="relative h-6 w-10 rounded-full bg-rail-strong transition-colors after:absolute after:start-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-platform-raised after:shadow-sm after:transition-transform peer-checked:bg-copy peer-checked:after:translate-x-4 peer-focus-visible:ring-2 peer-focus-visible:ring-signal peer-focus-visible:ring-offset-2 rtl:peer-checked:after:-translate-x-4"></div>
             <span className="select-none text-sm font-medium text-copy-muted">{rightChoice}</span>
         </label>
     );

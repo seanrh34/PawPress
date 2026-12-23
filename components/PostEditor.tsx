@@ -10,6 +10,7 @@ import { SerializedEditorState } from 'lexical';
 import { Post, Category } from '@/lib/types';
 import { postStatus } from '@/lib/cms/status';
 import { uploadImageViaServer } from '@/lib/clientUploads';
+import { isValidFeaturedImageUrl, normalizeFeaturedImageUrl } from '@/lib/featuredImage';
 import { FiArrowLeft } from 'react-icons/fi';
 import PageHeader from '@/components/admin/PageHeader';
 
@@ -108,37 +109,28 @@ export default function PostEditor({ post, mode }: PostEditorProps) {
     }
   };
 
-  const uploadFeaturedImage = async (): Promise<string> => {
+  const uploadFeaturedImage = async (): Promise<string | null> => {
     // If it's a file, upload via the server
     if (featuredImageFile) {
       return uploadImageViaServer(featuredImageFile, featuredImageFile.name);
     }
 
-    // If it's an external URL, download and upload via the server
-    if (isExternalUrl && featuredImageUrl) {
-      const response = await fetch(featuredImageUrl);
+    const normalizedUrl = normalizeFeaturedImageUrl(featuredImageUrl);
+    if (!normalizedUrl) {
+      return null;
+    }
+
+    // If it's a new external URL, download and upload via the server
+    if (isExternalUrl) {
+      const response = await fetch(normalizedUrl);
       if (!response.ok) throw new Error('Failed to download image');
 
       const blob = await response.blob();
       return uploadImageViaServer(blob, 'featured-image');
     }
 
-    // If it's already a Supabase URL, return as-is
-    return featuredImageUrl || '';
-  };
-
-  const deleteOldFeaturedImage = async (oldUrl: string | null) => {
-    if (!oldUrl) return;
-
-    try {
-      // Only delete if it's from our storage (contains 'post-images')
-      if (oldUrl.includes('post-images')) {
-        await fetch(`/api/uploads?url=${encodeURIComponent(oldUrl)}`, { method: 'DELETE' });
-      }
-    } catch (error) {
-      console.error('Failed to delete old featured image:', error);
-      // Don't throw - we can continue even if delete fails
-    }
+    // Preserve existing Supabase or site-relative URL as-is
+    return normalizedUrl;
   };
 
   const handleSubmit = async (overwrite = false) => {
@@ -170,12 +162,9 @@ export default function PostEditor({ post, mode }: PostEditorProps) {
       return;
     }
 
-    const URL_PATTERN = /^https?:\/\/.+\..+/i;
-    const hasValidUrl = featuredImageUrl && URL_PATTERN.test(featuredImageUrl);
-    const hasFile = !!featuredImageFile;
-
-    if (!hasValidUrl && !hasFile) {
-      alert('Please add a valid featured image');
+    const normalizedImageUrl = normalizeFeaturedImageUrl(featuredImageUrl);
+    if (!featuredImageFile && normalizedImageUrl && !isValidFeaturedImageUrl(normalizedImageUrl)) {
+      alert('Please enter a valid featured image URL or leave it empty');
       return;
     }
 
@@ -201,12 +190,9 @@ export default function PostEditor({ post, mode }: PostEditorProps) {
     setConflict(null);
 
     try {
-      // Delete old image if it exists and is different
-      if (post?.featured_image_url && (featuredImageFile || featuredImageUrl !== post.featured_image_url)) {
-        await deleteOldFeaturedImage(post.featured_image_url);
-      }
-
-      // Upload new image or use provided URL
+      // Upload new image, preserve unchanged/site-relative URL, or send null if empty/removed.
+      // Intentionally do not delete the old storage object on edit: another post
+      // may share the same URL, and deleting before save succeeds can cause data loss.
       const newFeaturedImageUrl = await uploadFeaturedImage();
 
       const url = mode === 'create' ? '/api/posts' : `/api/posts/${post?.id}`;
@@ -625,11 +611,11 @@ export default function PostEditor({ post, mode }: PostEditorProps) {
           {/* Featured Image */}
           <div className="admin-card">
             <FeaturedImageUpload
-              value={post?.featured_image_url || null}
+              value={post?.featured_image_url ?? null}
               onChange={(url, file, isExternal) => {
                 setFeaturedImageUrl(url);
                 setFeaturedImageFile(file);
-                setIsExternalUrl(isExternal || false);
+                setIsExternalUrl(Boolean(isExternal));
               }}
             />
           </div>

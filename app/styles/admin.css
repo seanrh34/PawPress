@@ -2,12 +2,78 @@
  * PawPress admin design language, "Workbench, professional".
  * Built only from the Workbench tokens defined in workbench.css.
  * Rules are scoped to .admin-* classes so public pages are unaffected;
- * the .form-*/.btn-* re-points are safe because only admin pages use them.
+ * the .form-* and .btn-* re-points are safe because only admin pages use them.
  */
 
 /* ---------- Paper grain off inside admin ---------- */
 body:has(.admin-shell)::before {
   display: none;
+}
+
+/* ---------- Admin-only theme variables ----------
+ * Scoped strictly to .admin-shell and body:has(.admin-shell) so public pages
+ * always stay in the light "paper" theme. Portals (dropdowns, modals, link
+ * editor) attach to document.body and inherit from body:has(...). */
+.admin-shell {
+  --admin-mobile-header-height: 3.5rem;
+  --editor-icon-filter: none;
+}
+
+.admin-logo-dark {
+  display: none;
+}
+
+.admin-logo-light {
+  display: block;
+}
+
+.admin-shell[data-admin-theme="dark"],
+body:has(.admin-shell[data-admin-theme="dark"]),
+html:has(.admin-shell[data-admin-theme="dark"]),
+html[data-admin-theme="dark"] body:has(.admin-shell) {
+  color-scheme: dark;
+  --canvas: #141210;
+  --surface: #1e1b17;
+  --surface-subtle: #29251f;
+  --text: #f3ede2;
+  --text-muted: #b8ae9e;
+  --border: #363029;
+  --border-strong: #534a3e;
+  --accent: #f06449;
+  --accent-text: #ff8a70;
+  --butter: #6e5819;
+  --sage: #244a2f;
+  --lilac: #423561;
+  --sky: #1e3f5a;
+  --success: #6ecf8d;
+  --warning: #f5c85c;
+  --danger: #ff7a70;
+  --cta-bg: #f3ede2;
+  --cta-fg: #141210;
+  --ink: #f3ede2;
+  --editor-icon-filter: invert(0.92);
+}
+
+.admin-shell[data-admin-theme="dark"] .admin-logo-light,
+html[data-admin-theme="dark"] .admin-shell .admin-logo-light {
+  display: none;
+}
+
+.admin-shell[data-admin-theme="dark"] .admin-logo-dark,
+html[data-admin-theme="dark"] .admin-shell .admin-logo-dark {
+  display: block;
+}
+
+/* Keep caret and anchors clear of sticky mobile header + sticky editor toolbar. */
+html:has(.admin-shell) {
+  background: var(--canvas);
+  scroll-padding-top: 8.5rem;
+}
+
+@media (min-width: 64rem) {
+  html:has(.admin-shell) {
+    scroll-padding-top: 5.5rem;
+  }
 }
 
 /* ---------- Buttons ----------
@@ -109,6 +175,13 @@ body:has(.admin-shell)::before {
   color: #ffffff;
 }
 
+.admin-shell[data-admin-theme="dark"] .admin-btn-danger-solid,
+body:has(.admin-shell[data-admin-theme="dark"]) .admin-btn-danger-solid {
+  background: #b42318;
+  border-color: #b42318;
+  color: #ffffff;
+}
+
 .admin-btn-danger-solid:hover:not(:disabled) {
   background: color-mix(in srgb, var(--danger) 88%, #000000);
 }
@@ -168,6 +241,11 @@ body:has(.admin-shell)::before {
   color: var(--danger);
 }
 
+/* Ensure admin form errors and modal overlays inside portals follow dark tokens */
+body:has(.admin-shell[data-admin-theme="dark"]) .admin-error {
+  color: var(--danger);
+}
+
 .form-checkbox {
   width: 1rem;
   height: 1rem;
@@ -223,10 +301,12 @@ body:has(.admin-shell)::before {
   margin-bottom: 1rem;
 }
 
-/* Padding-free card, for media that must reach the card edges. */
+/* Padding-free card, for media that must reach the card edges.
+ * overflow: clip keeps rounded corners without creating a scroll container
+ * that would break position: sticky inside the Lexical editor. */
 .admin-card-flush {
   padding: 0;
-  overflow: hidden;
+  overflow: clip;
 }
 
 /* ---------- Tables ---------- */

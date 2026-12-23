@@ -40,7 +40,7 @@ export default function YoutubePlugin() {
         aria-label="Embed Youtube Video"
         onClick={() => setIsOpen(true)}
       >
-        <i className="format" style={{ display: "flex", alignItems: "center", justifyContent: "center", color: "#FF0000" }}>
+        <i className="format" style={{ display: "flex", alignItems: "center", justifyContent: "center", color: "var(--danger)" }}>
           <Youtube size={16} />
         </i>
       </button>
@@ -70,7 +70,7 @@ export default function YoutubePlugin() {
               placeholder="Add Youtube URL"
             />
             {url && !isValidYouTubeURL(url) && (
-              <p className="form-hint text-red-600">Please enter a valid YouTube URL</p>
+              <p className="admin-error mt-1">Please enter a valid YouTube URL</p>
             )}
           </div>
         </Modal>
