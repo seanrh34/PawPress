@@ -141,7 +141,7 @@ export default function ImagePlugin() {
                   placeholder="https://example.com/image.jpg"
                 />
                 {url && !isValidURL(url) && (
-                  <p className="form-hint text-red-600">Please enter a valid URL (must start with http:// or https://)</p>
+                  <p className="admin-error mt-1">Please enter a valid URL (must start with http:// or https://)</p>
                 )}
               </div>
             ) : (
@@ -157,7 +157,7 @@ export default function ImagePlugin() {
                   {file ? file.name : "Choose File"}
                 </button>
                 {error && (
-                  <p className="form-hint text-red-600">{error}</p>
+                  <p className="admin-error mt-1">{error}</p>
                 )}
               </div>
             )}

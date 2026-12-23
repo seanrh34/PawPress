@@ -45,6 +45,13 @@ export default function RootLayout({
       <head>
         {/* Reveal animations hide content only once JS is known to run. */}
         <script dangerouslySetInnerHTML={{ __html: 'document.documentElement.dataset.js="1"' }} />
+        {/* Restore admin-only theme before paint; scoped CSS prevents affecting public pages. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              'try{if(location.pathname.startsWith("/admin")&&localStorage.getItem("pawpress-admin-theme")==="dark")document.documentElement.dataset.adminTheme="dark"}catch(e){}',
+          }}
+        />
       </head>
       <body className="bg-platform text-copy antialiased">
         <ConditionalHeader />

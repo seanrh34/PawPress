@@ -579,14 +579,17 @@ i.chevron-down {
 }
 
 .dropdown {
-  z-index: 5;
+  z-index: 60;
   display: block;
-  position: absolute;
+  position: fixed;
   background-color: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-panel);
-  box-shadow: 0 12px 28px rgba(28, 25, 21, 0.12), 0 2px 4px rgba(28, 25, 21, 0.08);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.24), 0 2px 6px rgba(0, 0, 0, 0.14);
   min-width: 220px;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100dvh - 16px);
+  overflow-y: auto;
   min-height: 40px;
   padding: 0.375rem;
 }
@@ -646,19 +649,19 @@ i.chevron-down {
 }
 
 .link-editor {
-  position: absolute;
-  z-index: 100;
+  position: fixed;
+  z-index: 60;
   top: -10000px;
   left: -10000px;
-  margin-top: -6px;
-  max-width: 300px;
+  margin-top: 0;
+  max-width: min(300px, calc(100vw - 16px));
   width: 100%;
   opacity: 0;
   background-color: var(--surface);
   border: 1px solid var(--border);
-  box-shadow: 0 5px 10px rgba(28, 25, 21, 0.14);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
   border-radius: var(--radius-control);
-  transition: opacity 0.5s;
+  transition: opacity 0.2s ease-out;
 }
 
 .link-editor .link-input {
@@ -822,7 +825,68 @@ i.justify-align {
 .admin-shell .editor-container {
   background: var(--surface);
   color: var(--ink);
-  overflow: hidden;
+  overflow: clip;
+  border-radius: calc(var(--radius-panel) - 1px);
+}
+
+.admin-shell .toolbar {
+  position: sticky;
+  top: calc(var(--admin-mobile-header-height, 3.5rem) + 1px);
+  z-index: 30;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0;
+  padding: 0.375rem 0.5rem;
+  box-shadow: 0 1px 0 var(--border);
+}
+
+@media (max-width: 39.99rem) {
+  .admin-shell .toolbar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+
+  .admin-shell .toolbar > * {
+    flex-shrink: 0;
+  }
+}
+
+@media (min-width: 64rem) {
+  .admin-shell .toolbar {
+    top: 0;
+  }
+}
+
+.admin-shell .toolbar button.toolbar-item:hover:not([disabled]),
+.admin-shell .toolbar button.toolbar-item.active {
+  color: var(--ink);
+}
+
+.admin-shell .toolbar select.code-language {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.admin-shell .toolbar i.format.undo,
+.admin-shell .toolbar i.format.redo,
+.admin-shell .toolbar i.format.bold,
+.admin-shell .toolbar i.format.italic,
+.admin-shell .toolbar i.format.underline,
+.admin-shell .toolbar i.format.strikethrough,
+.admin-shell .toolbar i.format.code,
+.admin-shell .toolbar i.format.link,
+.admin-shell .toolbar i.format.left-align,
+.admin-shell .toolbar i.format.center-align,
+.admin-shell .toolbar i.format.right-align,
+.admin-shell .toolbar i.format.justify-align,
+.admin-shell .toolbar span.icon.block-type,
+.admin-shell .toolbar i.chevron-down,
+body:has(.admin-shell[data-admin-theme="dark"]) .dropdown .item .icon,
+body:has(.admin-shell[data-admin-theme="dark"]) .link-editor div.link-edit {
+  filter: var(--editor-icon-filter, none);
 }
 
 .admin-shell .editor-inner {
@@ -836,6 +900,18 @@ i.justify-align {
   padding: 1rem 1.25rem;
   color: var(--ink);
   caret-color: var(--ink);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.admin-shell .editor-input > * {
+  scroll-margin-top: 8.5rem;
+}
+
+@media (min-width: 64rem) {
+  .admin-shell .editor-input > * {
+    scroll-margin-top: 5.5rem;
+  }
 }
 
 .admin-shell .editor-placeholder {
@@ -871,10 +947,47 @@ i.justify-align {
 .admin-shell .editor-text-code,
 .admin-shell .editor-code {
   background-color: var(--surface-subtle);
+  color: var(--ink);
 }
 
 .admin-shell .editor-code:before {
   background-color: var(--surface-subtle);
   border-right-color: var(--border);
   color: var(--text-muted);
+}
+
+.admin-shell .editor-code:after {
+  color: var(--text-muted);
+}
+
+.admin-shell[data-admin-theme="dark"] .editor-tokenComment {
+  color: #a8b2bd;
+}
+
+.admin-shell[data-admin-theme="dark"] .editor-tokenPunctuation {
+  color: #c7c0b4;
+}
+
+.admin-shell[data-admin-theme="dark"] .editor-tokenProperty {
+  color: #f48fb1;
+}
+
+.admin-shell[data-admin-theme="dark"] .editor-tokenSelector {
+  color: #a5d6a7;
+}
+
+.admin-shell[data-admin-theme="dark"] .editor-tokenOperator {
+  color: #ffcc80;
+}
+
+.admin-shell[data-admin-theme="dark"] .editor-tokenAttr {
+  color: #81d4fa;
+}
+
+.admin-shell[data-admin-theme="dark"] .editor-tokenVariable {
+  color: #ffe082;
+}
+
+.admin-shell[data-admin-theme="dark"] .editor-tokenFunction {
+  color: #ffab91;
 }

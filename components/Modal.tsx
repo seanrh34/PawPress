@@ -1,4 +1,5 @@
 import React, { useEffect, useId } from "react";
+import { createPortal } from "react-dom";
 import { FiX } from "react-icons/fi";
 import { useFocusTrap } from "@/components/admin/useFocusTrap";
 
@@ -29,7 +30,7 @@ export default function Modal({
     };
   }, [isOpen]);
 
-  if (!isOpen) return null;
+  if (!isOpen || typeof document === 'undefined') return null;
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     if (event.key === "Escape") {
@@ -38,9 +39,9 @@ export default function Modal({
     }
   };
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-copy/40 p-4"
+      className="fixed inset-0 z-[70] flex items-center justify-center bg-copy/40 p-4"
       onClick={onClose}
       onKeyDown={handleKeyDown}
     >
@@ -76,6 +77,7 @@ export default function Modal({
           {footer}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

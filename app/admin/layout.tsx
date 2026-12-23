@@ -17,6 +17,11 @@ import {
 } from 'react-icons/fi';
 import type { IconType } from 'react-icons';
 import { useFocusTrap } from '@/components/admin/useFocusTrap';
+import {
+  AdminThemeProvider,
+  AdminThemeToggle,
+  useAdminTheme,
+} from '@/components/admin/AdminTheme';
 
 interface UserData {
   id: string;
@@ -51,6 +56,38 @@ function isActive(pathname: string, href: string): boolean {
 }
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <AdminThemeProvider>
+      <AdminLayoutShell>{children}</AdminLayoutShell>
+    </AdminThemeProvider>
+  );
+}
+
+function AdminLogo({ className, priority }: { className: string; priority?: boolean }) {
+  return (
+    <>
+      <Image
+        src="/34cats_main_light.png"
+        alt="34cats"
+        width={240}
+        height={120}
+        className={`${className} admin-logo-light`}
+        priority={priority}
+      />
+      <Image
+        src="/34cats_main.png"
+        alt="34cats"
+        width={240}
+        height={120}
+        className={`${className} admin-logo-dark`}
+        priority={priority}
+      />
+    </>
+  );
+}
+
+function AdminLayoutShell({ children }: { children: React.ReactNode }) {
+  const { theme } = useAdminTheme();
   const router = useRouter();
   const pathname = usePathname();
   const [user, setUser] = useState<UserData | null>(null);
@@ -183,6 +220,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </div>
       )}
       <div className="flex flex-col gap-2">
+        <AdminThemeToggle />
         <Link href="/" className="admin-btn admin-btn-ghost w-full justify-between">
           View site
           <FiArrowUpRight size={16} aria-hidden="true" />
@@ -201,18 +239,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   );
 
   return (
-    <div className="admin-shell min-h-screen bg-platform text-copy">
+    <div
+      className="admin-shell min-h-screen bg-platform text-copy"
+      data-admin-theme={theme}
+    >
       {/* Fixed sidebar, lg and up */}
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-60 flex-col border-r border-rail bg-platform-raised lg:flex">
         <div className="flex items-center gap-3 px-5 pb-5 pt-6">
-          <Image
-            src="/34cats_main_light.png"
-            alt="34cats"
-            width={240}
-            height={120}
-            className="h-10 w-auto"
-            priority
-          />
+          <AdminLogo className="h-10 w-auto" priority />
           <span className="portal-label text-copy-muted">PawPress admin</span>
         </div>
         <div className="flex-1 overflow-y-auto px-3 pb-4">{renderNav()}</div>
@@ -220,17 +254,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       </aside>
 
       {/* Sticky top bar, below lg */}
-      <header className="sticky top-0 z-40 border-b border-rail bg-platform-raised/90 backdrop-blur lg:hidden">
+      <header className="sticky top-0 z-40 border-b border-rail bg-platform-raised/95 backdrop-blur lg:hidden">
         <div className="flex h-14 items-center justify-between gap-3 px-4">
           <div className="flex min-w-0 items-center gap-3">
-            <Image
-              src="/34cats_main_light.png"
-              alt="34cats"
-              width={240}
-              height={120}
-              className="h-8 w-auto"
-              priority
-            />
+            <AdminLogo className="h-8 w-auto" priority />
             <span className="portal-label truncate text-copy-muted">
               {currentPage?.label ?? 'Admin'}
             </span>
@@ -266,13 +293,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             className="absolute inset-y-0 left-0 flex w-64 max-w-[85vw] flex-col border-r border-rail bg-platform-raised"
           >
             <div className="flex items-center gap-3 px-5 pb-4 pt-5">
-              <Image
-                src="/34cats_main_light.png"
-                alt="34cats"
-                width={240}
-                height={120}
-                className="h-8 w-auto"
-              />
+              <AdminLogo className="h-8 w-auto" />
               <span className="portal-label text-copy-muted">PawPress admin</span>
             </div>
             <div className="flex-1 overflow-y-auto px-3 pb-4">
