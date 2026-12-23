@@ -45,12 +45,32 @@ function subscribeTheme(listener: () => void) {
   };
 }
 
-function getThemeSnapshot(): AdminTheme {
+let memoryTheme: AdminTheme | null = null;
+let memoryOverride = false;
+
+export function getThemeSnapshot(): AdminTheme {
+  if (memoryOverride && memoryTheme) {
+    return memoryTheme;
+  }
   try {
     return window.localStorage.getItem(ADMIN_THEME_STORAGE_KEY) === 'dark' ? 'dark' : 'light';
   } catch {
-    return 'light';
+    return memoryTheme ?? 'light';
   }
+}
+
+export function applyAdminTheme(next: AdminTheme) {
+  memoryTheme = next;
+  if (typeof document !== 'undefined') {
+    document.documentElement.dataset.adminTheme = next;
+  }
+  try {
+    window.localStorage.setItem(ADMIN_THEME_STORAGE_KEY, next);
+    memoryOverride = false;
+  } catch {
+    memoryOverride = true;
+  }
+  notifyThemeListeners();
 }
 
 function getServerThemeSnapshot(): AdminTheme {
@@ -72,13 +92,7 @@ export function AdminThemeProvider({ children }: { children: React.ReactNode }) 
   }, [theme]);
 
   const setTheme = useCallback((next: AdminTheme) => {
-    document.documentElement.dataset.adminTheme = next;
-    try {
-      window.localStorage.setItem(ADMIN_THEME_STORAGE_KEY, next);
-    } catch {
-      // Storage may be blocked in restricted browsing contexts.
-    }
-    notifyThemeListeners();
+    applyAdminTheme(next);
   }, []);
 
   const toggleTheme = useCallback(() => {
